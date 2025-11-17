@@ -11,7 +11,7 @@ import SwiftUI
 struct Around_EgyptApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            HomeScreen()
         }
     }
 }
