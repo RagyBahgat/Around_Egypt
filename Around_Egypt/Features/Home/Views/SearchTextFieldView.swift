@@ -5,6 +5,13 @@
 //  Created by Ragy Bahgat on 17/11/2025.
 //
 
+//
+//  SearchTextField.swift
+//  Around_Egypt_Test
+//
+//  Created by Ragy Bahgat on 17/11/2025.
+//
+
 import SwiftUI
 
 struct SearchTextField: View {
@@ -19,7 +26,7 @@ struct SearchTextField: View {
                     .frame(width: 14, height: 14)
                 
                 TextField("Try \"Luxor\"", text: $searchText)
-                    .font(.system(size: 16))
+                    .font(.gothamRegular(size: 16))
                     .frame(maxWidth: .infinity)
                     .submitLabel(.search)
                     .onSubmit {
@@ -30,7 +37,7 @@ struct SearchTextField: View {
             .padding(.horizontal, 14)
         }
         .frame(maxWidth: .infinity, maxHeight: 36)
-        .background(Color.gray)
+        .background(Color.init(hex: "#8E8E93").opacity(0.12))
         .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
