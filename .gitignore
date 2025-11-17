@@ -1,0 +1,40 @@
+# macOS
+.DS_Store
+
+# Xcode
+###################################
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.xcscmblueprint
+
+# Swift Package Manager
+###################################
+.swiftpm/
+.build/
+Package.resolved
+
+# SwiftUI Previews
+###################################
+*.preview-thumbnails
+*.swiftpm/xcode/previews/
+
+# Playgrounds (if any)
+###################################
+timeline.xctimeline
+playground.xcworkspace
+
+# Archives & Logs
+###################################
+*.xcarchive
+*.ipa
+*.dSYM*
+*.log
+
+# Misc / Editor backups
+###################################
+*.swp
+*.swo
+*.orig
