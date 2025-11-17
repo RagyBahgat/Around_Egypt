@@ -8,6 +8,8 @@
 import SwiftUI
 
 extension Color {
+    static let appOrange = Color(hex: "#F18757")
+    
     init(hex: String) {
         let hex = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
         var rgbValue: UInt64 = 0
