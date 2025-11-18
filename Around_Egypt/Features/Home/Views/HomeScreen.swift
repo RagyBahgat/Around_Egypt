@@ -22,7 +22,9 @@ struct HomeScreen: View {
                     .padding(.leading, 17)
                 
                 SearchTextField(searchText: $viewModel.searchQuery, onSearch: {
-                    
+                    Task {
+                        await viewModel.searchPressed()
+                    }
                 })
                 
                 Image("filter")
@@ -30,7 +32,7 @@ struct HomeScreen: View {
             }
             
             ScrollView{
-                
+                if !viewModel.isSearching {
                     VStack(alignment: .leading) {
                         Text("Welcome!")
                             .font(.gothamRounderBold(size: 22))
@@ -49,7 +51,7 @@ struct HomeScreen: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             ForEach(viewModel.recommendedExperiences, id: \.id) { experience in
-                                ExperienceCellView(experience: experience, eperiencePressed: {
+                                ExperienceCellView(experience: experience, isSearching: false, eperiencePressed: {
                                     viewModel.showExperienceDetails(experienceId: experience.id ?? "")
                                 })
                                     .frame(width: UIScreen.main.bounds.width - 38)
@@ -60,13 +62,15 @@ struct HomeScreen: View {
                     }
                     .padding(.top, 13)
                     .accessibilityIdentifier("recommendedScrollView")
-                
+                }
                 VStack(alignment: .leading){
-                    Text("Most Recent")
-                        .font(.gothamBold(size: 22))
+                    if !viewModel.isSearching {
+                        Text("Most Recent")
+                            .font(.gothamBold(size: 22))
+                    }
                     
-                    ForEach(viewModel.recentExperiences, id: \.id) { experience in
-                        ExperienceCellView(experience: experience, eperiencePressed: {
+                    ForEach(viewModel.isSearching ? viewModel.searchResults : viewModel.recentExperiences, id: \.id) { experience in
+                        ExperienceCellView(experience: experience,isSearching: viewModel.isSearching, eperiencePressed: {
                             viewModel.showExperienceDetails(experienceId: experience.id ?? "")
                         })
                     }
@@ -81,12 +85,12 @@ struct HomeScreen: View {
         .task {
             await viewModel.fetchData()
         }
-        .alert("Error", isPresented: $viewModel.showErrorMessage) {
-            Button("OK", role: .cancel) { }
-        }
         .sheet(isPresented: $viewModel.showExperienceDetails) {
             ExperienceDetailsScreen(experienceId: viewModel.selectedExperienceId ?? "")
                 .accessibilityIdentifier("experienceDetailsScreen")
+        }
+        .alert("Error", isPresented: $viewModel.showErrorMessage) {
+            Button("OK", role: .cancel) { }
         }
     }
 }

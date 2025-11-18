@@ -11,6 +11,7 @@ import Kingfisher
 struct ExperienceCellView: View {
     
     var experience: Experience = Experience()
+    var isSearching: Bool = false
     var eperiencePressed: (() -> Void)?
     
     var body: some View {
@@ -21,6 +22,14 @@ struct ExperienceCellView: View {
                     .placeholder {
                         ProgressView()
                     }
+                
+                if isSearching {
+                    LinearGradient(
+                        gradient: Gradient(colors: [Color.black.opacity(1), Color.black.opacity(0), Color.black.opacity(0), Color.black.opacity(0), Color.black.opacity(0)]),
+                        startPoint: .bottom,
+                        endPoint: .top
+                    )
+                }
                 
                 Image("360")
                     .resizable()

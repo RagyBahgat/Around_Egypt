@@ -7,14 +7,17 @@
 
 import Foundation
 
+@MainActor
 final class HomeScreenViewModel: ObservableObject {
-    @Published var searchQuery: String = ""
     @Published var recommendedExperiences: [Experience] = []
     @Published var recentExperiences: [Experience] = []
     @Published var showErrorMessage: Bool = false
     @Published var errorMessage: String?
     @Published var showExperienceDetails = false
     @Published var selectedExperienceId: String?
+    @Published var searchQuery: String = ""
+    @Published var isSearching: Bool = false
+    @Published var searchResults: [Experience] = []
     
     private let repository: ExperienceRepositoryProtocol
     
@@ -61,5 +64,24 @@ final class HomeScreenViewModel: ObservableObject {
     func showExperienceDetails(experienceId: String) {
         selectedExperienceId = experienceId
         showExperienceDetails = true
+    }
+    
+    func searchPressed() async {
+        guard !searchQuery.isEmpty else {
+            searchResults = []
+            isSearching = false
+            return
+        }
+        
+        isSearching = true
+        errorMessage = nil
+        
+        do {
+            let experiences = try await repository.searchExperiences(query: searchQuery)
+            self.searchResults = experiences
+        } catch {
+            self.errorMessage = "Search failed: \(error.localizedDescription)"
+            showErrorMessage = true
+        }
     }
 }
