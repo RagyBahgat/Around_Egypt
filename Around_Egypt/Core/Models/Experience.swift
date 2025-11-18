@@ -28,4 +28,10 @@ struct Experience: Codable {
         case reviewsNumber = "reviews_no"
         case city
     }
+    
+    func withLikeState(_ isLiked: Bool) -> Experience {
+        var experience = self
+        experience.isLiked = isLiked
+        return experience
+    }
 }

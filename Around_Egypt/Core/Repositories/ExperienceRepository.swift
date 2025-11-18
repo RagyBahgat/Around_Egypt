@@ -9,63 +9,98 @@ final class ExperienceRepository: ExperienceRepositoryProtocol {
     private let experienceService: ExperienceServiceProtocol
     private let localDataSource: ExperienceLocalDataSource
     private let connectivityChecker: ConnectivityCheckerProtocol
+    private let likeStateManager: LikeStateManagerProtocol
     
     init(
         experienceService: ExperienceServiceProtocol,
         localDataSource: ExperienceLocalDataSource,
-        connectivityChecker: ConnectivityCheckerProtocol
+        connectivityChecker: ConnectivityCheckerProtocol,
+        likeStateManager: LikeStateManagerProtocol
     ) {
         self.experienceService = experienceService
         self.localDataSource = localDataSource
         self.connectivityChecker = connectivityChecker
+        self.likeStateManager = likeStateManager
         self.connectivityChecker.startMonitoring()
     }
     
+    private func enrichWithLikeState(_ experiences: [Experience]) -> [Experience] {
+            experiences.map { experience in
+                experience.withLikeState(likeStateManager.isLiked(id: experience.id ?? ""))
+            }
+        }
+
     func fetchRecommendedExperiences() async throws -> [Experience] {
-        if connectivityChecker.isConnected {
-            do {
-                let experiences = try await experienceService.fetchRecommendedExperiences()
-                try await localDataSource.saveExperiences(experiences, recommended: true)
-                return experiences
-            } catch {
-                return try await localDataSource.fetchRecommendedExperiences()
-            }
-        } else {
-            return try await localDataSource.fetchRecommendedExperiences()
-        }
-    }
-
-    func fetchRecentExperiences() async throws -> [Experience] {
-        if connectivityChecker.isConnected {
-            do {
-                let experiences = try await experienceService.fetchRecentExperiences()
-                try await localDataSource.saveExperiences(experiences, recommended: false)
-                return experiences
-            } catch {
-                return try await localDataSource.fetchRecentExperiences()
-            }
-        } else {
-            return try await localDataSource.fetchRecentExperiences()
-        }
-    }
-
-
-    func fetchExperience(id: String) async throws -> Experience {
-        if connectivityChecker.isConnected {
-            do {
-                let experience = try await experienceService.fetchExperienceDetails(id: id)
-                try await localDataSource.saveExperience(experience)
-                return experience
-            } catch {
-                if let cachedExperience = try await localDataSource.getExperience(id: id) {
-                    return cachedExperience
+            if connectivityChecker.isConnected {
+                do {
+                    let experiences = try await experienceService.fetchRecommendedExperiences()
+                    let enriched = enrichWithLikeState(experiences)
+                    try await localDataSource.saveExperiences(enriched, recommended: true)
+                    return enriched
+                } catch {
+                    let cached = try await localDataSource.fetchRecommendedExperiences()
+                    return enrichWithLikeState(cached)
                 }
+            } else {
+                let cached = try await localDataSource.fetchRecommendedExperiences()
+                return enrichWithLikeState(cached)
+            }
+        }
+        
+        func fetchRecentExperiences() async throws -> [Experience] {
+            if connectivityChecker.isConnected {
+                do {
+                    let experiences = try await experienceService.fetchRecentExperiences()
+                    let enriched = enrichWithLikeState(experiences)
+                    try await localDataSource.saveExperiences(enriched, recommended: false)
+                    return enriched
+                } catch {
+                    let cached = try await localDataSource.fetchRecentExperiences()
+                    return enrichWithLikeState(cached)
+                }
+            } else {
+                let cached = try await localDataSource.fetchRecentExperiences()
+                return enrichWithLikeState(cached)
+            }
+        }
+        
+        func fetchExperience(id: String) async throws -> Experience {
+            if connectivityChecker.isConnected {
+                do {
+                    let experience = try await experienceService.fetchExperienceDetails(id: id)
+                    let enriched = experience.withLikeState(likeStateManager.isLiked(id: id))
+                    try await localDataSource.saveExperience(enriched)
+                    return enriched
+                } catch {
+                    if let cachedExperience = try await localDataSource.getExperience(id: id) {
+                        return cachedExperience.withLikeState(likeStateManager.isLiked(id: id))
+                    }
+                    throw error
+                }
+            } else {
+                if let cachedExperience = try await localDataSource.getExperience(id: id) {
+                    return cachedExperience.withLikeState(likeStateManager.isLiked(id: id))
+                }
+                throw NetworkError.noInternetConnection
+            }
+        }
+    
+    func likeExperience(id: String) async throws -> Int {
+        likeStateManager.markAsLiked(id: id)
+
+        if connectivityChecker.isConnected {
+            do {
+                let numberOfLikes = try await experienceService.likeExperience(id: id)
+                try await localDataSource.updateLikeExperienceData(
+                    id: id,
+                    likesNumber: numberOfLikes
+                )
+                
+                return numberOfLikes
+            } catch {
                 throw error
             }
         } else {
-            if let cachedExperience = try await localDataSource.getExperience(id: id) {
-                return cachedExperience
-            }
             throw NetworkError.noInternetConnection
         }
     }
