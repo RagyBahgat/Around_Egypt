@@ -8,4 +8,5 @@
 protocol ExperienceServiceProtocol {
     func fetchRecommendedExperiences() async throws -> [Experience]
     func fetchRecentExperiences() async throws -> [Experience]
+    func fetchExperienceDetails(id: String) async throws -> Experience
 }

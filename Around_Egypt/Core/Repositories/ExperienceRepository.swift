@@ -31,4 +31,13 @@ final class ExperienceRepository: ExperienceRepositoryProtocol {
             throw error
         }
     }
+    
+    func fetchExperience(id: String) async throws -> Experience {
+        do {
+            let experience = try await experienceService.fetchExperienceDetails(id: id)
+            return experience
+        } catch {
+            throw error
+        }
+    }
 }
