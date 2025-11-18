@@ -49,7 +49,9 @@ struct HomeScreen: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             ForEach(viewModel.recommendedExperiences, id: \.id) { experience in
-                                ExperienceCellView(experience: experience)
+                                ExperienceCellView(experience: experience, eperiencePressed: {
+                                    viewModel.showExperienceDetails(experienceId: experience.id ?? "")
+                                })
                                     .frame(width: UIScreen.main.bounds.width - 38)
                                     .accessibilityIdentifier("recommendedExperienceCell")
                             }
@@ -64,7 +66,9 @@ struct HomeScreen: View {
                         .font(.gothamBold(size: 22))
                     
                     ForEach(viewModel.recentExperiences, id: \.id) { experience in
-                        ExperienceCellView(experience: experience)
+                        ExperienceCellView(experience: experience, eperiencePressed: {
+                            viewModel.showExperienceDetails(experienceId: experience.id ?? "")
+                        })
                     }
                     .padding(.top, 13)
                 }
@@ -79,6 +83,10 @@ struct HomeScreen: View {
         }
         .alert("Error", isPresented: $viewModel.showErrorMessage) {
             Button("OK", role: .cancel) { }
+        }
+        .sheet(isPresented: $viewModel.showExperienceDetails) {
+            ExperienceDetailsScreen(experienceId: viewModel.selectedExperienceId ?? "")
+                .accessibilityIdentifier("experienceDetailsScreen")
         }
     }
 }

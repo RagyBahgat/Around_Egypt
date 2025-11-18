@@ -13,6 +13,8 @@ final class HomeScreenViewModel: ObservableObject {
     @Published var recentExperiences: [Experience] = []
     @Published var showErrorMessage: Bool = false
     @Published var errorMessage: String?
+    @Published var showExperienceDetails = false
+    @Published var selectedExperienceId: String?
     
     private let repository: ExperienceRepositoryProtocol
     
@@ -54,5 +56,10 @@ final class HomeScreenViewModel: ObservableObject {
             self.errorMessage = "Failed to fetch recent experiences: \(error.localizedDescription)"
             showErrorMessage = true
         }
+    }
+    
+    func showExperienceDetails(experienceId: String) {
+        selectedExperienceId = experienceId
+        showExperienceDetails = true
     }
 }

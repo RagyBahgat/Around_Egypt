@@ -11,6 +11,7 @@ import Kingfisher
 struct ExperienceCellView: View {
     
     var experience: Experience = Experience()
+    var eperiencePressed: (() -> Void)?
     
     var body: some View {
         VStack {
@@ -80,6 +81,9 @@ struct ExperienceCellView: View {
             }
             .frame(height: 154)
             .clipShape(RoundedRectangle(cornerRadius: 8))
+            .onTapGesture {
+                eperiencePressed?()
+            }
             
             HStack(spacing: 11) {
                 Text(experience.title ?? "")
