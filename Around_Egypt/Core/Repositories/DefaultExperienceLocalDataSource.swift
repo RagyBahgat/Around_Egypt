@@ -26,10 +26,8 @@ final class DefaultExperienceLocalDataSource: ExperienceLocalDataSource {
             let existingExperiences = try context.fetch(fetchRequest)
             
             if existingExperiences.isEmpty {
-                // Create new entity if none exists
                 _ = ExperienceEntity.fromExperience(experience, isRecommended: nil, context: context)
             } else {
-                // Update existing entities
                 for existingExperience in existingExperiences {
                     self.updateExperience(existingExperience, with: experience, isRecommended: nil, context: context)
                 }

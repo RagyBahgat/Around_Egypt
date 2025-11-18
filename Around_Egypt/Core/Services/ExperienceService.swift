@@ -71,4 +71,14 @@ final class ExperienceService: ExperienceServiceProtocol {
         }
         return experiences
     }
+    
+    func likeExperience(id: String) async throws -> Int {
+        let response: BaseModel<Int> = try await networkClient.request(
+            endpoint: APIEndpoints.likeExperience(id: id).endpoint
+        )
+        guard let numberOfLikes = response.data else {
+            throw NetworkError.noData
+        }
+        return numberOfLikes
+    }
 }

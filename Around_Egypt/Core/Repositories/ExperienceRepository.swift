@@ -49,7 +49,6 @@ final class ExperienceRepository: ExperienceRepositoryProtocol {
         }
     }
 
-    // MARK: - New Methods
 
     func fetchExperience(id: String) async throws -> Experience {
         if connectivityChecker.isConnected {
