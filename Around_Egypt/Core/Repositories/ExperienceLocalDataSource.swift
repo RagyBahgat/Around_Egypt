@@ -8,6 +8,8 @@
 import Foundation
 
 protocol ExperienceLocalDataSource {
+    func saveExperience(_ experience: Experience) async throws
+    func saveExperiences(_ experiences: [Experience], recommended: Bool) async throws
     func fetchRecommendedExperiences() async throws -> [Experience]
     func fetchRecentExperiences() async throws -> [Experience]
     func getExperience(id: String) async throws -> Experience?
