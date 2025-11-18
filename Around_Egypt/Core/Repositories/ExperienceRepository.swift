@@ -22,44 +22,50 @@ final class ExperienceRepository: ExperienceRepositoryProtocol {
     }
     
     func fetchRecommendedExperiences() async throws -> [Experience] {
-            if connectivityChecker.isConnected {
-                do {
-                    let experiences = try await experienceService.fetchRecommendedExperiences()
-                    return experiences
-                } catch {
-                    throw error
-                }
-            } else {
-                let experiences = try await localDataSource.fetchRecommendedExperiences()
+        if connectivityChecker.isConnected {
+            do {
+                let experiences = try await experienceService.fetchRecommendedExperiences()
+                try await localDataSource.saveExperiences(experiences, recommended: true)
                 return experiences
+            } catch {
+                return try await localDataSource.fetchRecommendedExperiences()
             }
+        } else {
+            return try await localDataSource.fetchRecommendedExperiences()
         }
-    
+    }
+
     func fetchRecentExperiences() async throws -> [Experience] {
         if connectivityChecker.isConnected {
             do {
                 let experiences = try await experienceService.fetchRecentExperiences()
+                try await localDataSource.saveExperiences(experiences, recommended: false)
                 return experiences
             } catch {
-                throw error
+                return try await localDataSource.fetchRecentExperiences()
             }
         } else {
-            let experiences = try await localDataSource.fetchRecentExperiences()
-            return experiences
+            return try await localDataSource.fetchRecentExperiences()
         }
     }
-    
+
+    // MARK: - New Methods
+
     func fetchExperience(id: String) async throws -> Experience {
         if connectivityChecker.isConnected {
             do {
                 let experience = try await experienceService.fetchExperienceDetails(id: id)
+                try await localDataSource.saveExperience(experience)
                 return experience
             } catch {
+                if let cachedExperience = try await localDataSource.getExperience(id: id) {
+                    return cachedExperience
+                }
                 throw error
             }
         } else {
-            if let experience = try await localDataSource.getExperience(id: id) {
-                return experience
+            if let cachedExperience = try await localDataSource.getExperience(id: id) {
+                return cachedExperience
             }
             throw NetworkError.noInternetConnection
         }
