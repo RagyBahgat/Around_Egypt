@@ -6,13 +6,20 @@
 //
 
 import SwiftUI
+import Kingfisher
 
 struct ExperienceCellView: View {
+    
+    var experience: Experience = Experience()
+    
     var body: some View {
         VStack {
             ZStack {
-                Image("noba")
+                KFImage(URL(string: experience.coverPhoto ?? ""))
                     .resizable()
+                    .placeholder {
+                        ProgressView()
+                    }
                 
                 Image("360")
                     .resizable()
@@ -20,6 +27,7 @@ struct ExperienceCellView: View {
                 
                 VStack {
                     HStack {
+                        if experience.recommended == 1 {
                             ZStack{
                                 Color.black.opacity(0.4975)
                                 HStack(spacing: 4.5) {
@@ -37,7 +45,7 @@ struct ExperienceCellView: View {
                             }
                             .fixedSize()
                             .clipShape(RoundedRectangle(cornerRadius: 17.5 / 2))
-                        
+                        }
                         
                         Spacer()
                         
@@ -56,7 +64,7 @@ struct ExperienceCellView: View {
                             .frame(width: 14.67, height: 10)
                             .foregroundStyle(Color.white)
                         
-                        Text("120")
+                        Text("\(experience.reviewsNumber ?? 0)")
                             .font(.gothamMedium(size: 14))
                             .foregroundStyle(Color.white)
                         
@@ -74,19 +82,18 @@ struct ExperienceCellView: View {
             .clipShape(RoundedRectangle(cornerRadius: 8))
             
             HStack(spacing: 11) {
-                Text("Aswan")
+                Text(experience.title ?? "")
                     .font(.gothamBold(size: 14))
                 
                 Spacer()
                 
-                Text("150")
+                Text("\(experience.likesNumber ?? 0)")
                     .font(.gothamMedium(size: 14))
                 
-                Image(systemName:"heart")
+                Image(systemName: "heart")
                     .resizable()
                     .frame(width: 20, height: 18)
                     .foregroundStyle(Color.appOrange)
-                    
             }
             .padding(.top, 5)
             .padding(.leading, 2)

@@ -12,7 +12,7 @@ struct HomeScreen: View {
     @StateObject var viewModel: HomeScreenViewModel
     
     init() {
-        _viewModel = StateObject(wrappedValue: HomeScreenViewModel())
+        _viewModel = StateObject(wrappedValue: DependencyContainer.shared.makeHomeViewModel())
     }
     
     var body: some View {
@@ -29,7 +29,8 @@ struct HomeScreen: View {
                     .padding(.trailing, 17)
             }
             
-            ScrollView {
+            ScrollView{
+                
                     VStack(alignment: .leading) {
                         Text("Welcome!")
                             .font(.gothamRounderBold(size: 22))
@@ -47,28 +48,37 @@ struct HomeScreen: View {
                     
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
-                            ForEach(0..<10) { _ in
-                                ExperienceCellView()
+                            ForEach(viewModel.recommendedExperiences, id: \.id) { experience in
+                                ExperienceCellView(experience: experience)
                                     .frame(width: UIScreen.main.bounds.width - 38)
+                                    .accessibilityIdentifier("recommendedExperienceCell")
                             }
                         }
                         .padding(.horizontal, 19)
                     }
                     .padding(.top, 13)
+                    .accessibilityIdentifier("recommendedScrollView")
                 
                 VStack(alignment: .leading){
                     Text("Most Recent")
                         .font(.gothamBold(size: 22))
                     
-                    ForEach(0..<10) { experience in
-                        ExperienceCellView()
+                    ForEach(viewModel.recentExperiences, id: \.id) { experience in
+                        ExperienceCellView(experience: experience)
                     }
                     .padding(.top, 13)
                 }
                 .padding(.top, 34)
                 .padding(.leading, 21)
                 .padding(.trailing, 15)
+                .accessibilityIdentifier("recentScrollView")
             }
+        }
+        .task {
+            await viewModel.fetchData()
+        }
+        .alert("Error", isPresented: $viewModel.showErrorMessage) {
+            Button("OK", role: .cancel) { }
         }
     }
 }
