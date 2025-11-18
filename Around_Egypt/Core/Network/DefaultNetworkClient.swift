@@ -12,7 +12,7 @@ final class DefaultNetworkClient: NetworkClient {
     private let configuration: NetworkConfiguration
     
     init(
-        configuration: NetworkConfiguration = .default,
+        configuration: NetworkConfiguration,
         session: URLSession = .shared
     ) {
         self.configuration = configuration
