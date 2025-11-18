@@ -7,7 +7,7 @@
 
 import Foundation
 
-protocol ConnectivityChecking {
+protocol ConnectivityCheckerProtocol {
   var isConnected: Bool { get }
   func startMonitoring()
   func stopMonitoring()
