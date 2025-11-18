@@ -13,6 +13,7 @@ struct Experience: Codable {
     var detailedDescription, address: String?
     var reviewsNumber: Int?
     var city: City?
+    var isLiked: Bool = false
     
     enum CodingKeys: String, CodingKey {
         case id, title
