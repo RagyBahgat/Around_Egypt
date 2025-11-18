@@ -13,4 +13,5 @@ protocol ExperienceLocalDataSource {
     func fetchRecommendedExperiences() async throws -> [Experience]
     func fetchRecentExperiences() async throws -> [Experience]
     func getExperience(id: String) async throws -> Experience?
+    func updateLikeExperienceData(id: String, likesNumber: Int) async throws 
 }

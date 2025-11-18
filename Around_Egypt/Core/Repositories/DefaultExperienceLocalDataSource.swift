@@ -96,6 +96,24 @@ final class DefaultExperienceLocalDataSource: ExperienceLocalDataSource {
         }
     }
     
+    func updateLikeExperienceData(id: String, likesNumber: Int) async throws {
+        let context = coreDataManager.context
+
+        try await context.perform {
+            let fetchRequest: NSFetchRequest<ExperienceEntity> = ExperienceEntity.fetchRequest()
+            fetchRequest.predicate = NSPredicate(format: "id == %@", id)
+
+            if let existingExperiences = try? context.fetch(fetchRequest) {
+                for existingExperience in existingExperiences {
+                    existingExperience.isLiked = true
+                    existingExperience.likesNumber = Int64(likesNumber)
+                }
+            }
+
+            try context.save()
+        }
+    }
+    
     private func updateExperience(_ entity: ExperienceEntity, with experience: Experience, isRecommended: Bool?, context: NSManagedObjectContext) {
         entity.title = experience.title
         entity.coverPhoto = experience.coverPhoto
