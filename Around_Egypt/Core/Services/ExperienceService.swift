@@ -13,9 +13,14 @@ final class ExperienceService: ExperienceServiceProtocol {
     }
     
     func fetchRecommendedExperiences() async throws -> [Experience] {
-        let response: BaseModel<[Experience]> = try await networkClient.request(
-            endpoint: APIEndpoints.recommendedExperiences.endpoint
-        )
+        var response: BaseModel<[Experience]>
+        do {
+            response = try await networkClient.request(
+                endpoint: APIEndpoints.recommendedExperiences.endpoint
+            )
+        }catch {
+            throw error
+        }
         guard let experiences = response.data else {
             throw NetworkError.noData
         }
@@ -23,9 +28,14 @@ final class ExperienceService: ExperienceServiceProtocol {
     }
     
     func fetchRecentExperiences() async throws -> [Experience] {
-        let response: BaseModel<[Experience]> = try await networkClient.request(
-            endpoint: APIEndpoints.recentExperiences.endpoint
-        )
+        var response: BaseModel<[Experience]>
+        do {
+            response = try await networkClient.request(
+                endpoint: APIEndpoints.recentExperiences.endpoint
+            )
+        }catch {
+            throw error
+        }
         guard let experiences = response.data else {
             throw NetworkError.noData
         }
