@@ -51,8 +51,12 @@ struct HomeScreen: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             ForEach(viewModel.recommendedExperiences, id: \.id) { experience in
-                                ExperienceCellView(experience: experience, isSearching: false, eperiencePressed: {
+                                ExperienceCellView(experience: experience, eperiencePressed: {
                                     viewModel.showExperienceDetails(experienceId: experience.id ?? "")
+                                },likePressed: {
+                                    Task {
+                                        await viewModel.likeExperience(experienceId: experience.id ?? "")
+                                    }
                                 })
                                     .frame(width: UIScreen.main.bounds.width - 38)
                                     .accessibilityIdentifier("recommendedExperienceCell")
@@ -70,8 +74,12 @@ struct HomeScreen: View {
                     }
                     
                     ForEach(viewModel.isSearching ? viewModel.searchResults : viewModel.recentExperiences, id: \.id) { experience in
-                        ExperienceCellView(experience: experience,isSearching: viewModel.isSearching, eperiencePressed: {
+                        ExperienceCellView(experience: experience, eperiencePressed: {
                             viewModel.showExperienceDetails(experienceId: experience.id ?? "")
+                        },likePressed: {
+                            Task {
+                                await viewModel.likeExperience(experienceId: experience.id ?? "")
+                            }
                         })
                     }
                     .padding(.top, 13)

@@ -84,4 +84,13 @@ final class HomeScreenViewModel: ObservableObject {
             showErrorMessage = true
         }
     }
+    
+    func likeExperience(experienceId: String) async {
+        do {
+            try await repository.likeExperience(id: experienceId)
+        } catch {
+            self.errorMessage = "Failed to like experience: \(error.localizedDescription)"
+            showErrorMessage = true
+        }
+    }
 }

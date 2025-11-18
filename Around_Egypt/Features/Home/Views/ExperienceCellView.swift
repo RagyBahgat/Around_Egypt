@@ -13,6 +13,7 @@ struct ExperienceCellView: View {
     var experience: Experience = Experience()
     var isSearching: Bool = false
     var eperiencePressed: (() -> Void)?
+    var likePressed: (() -> Void)?
     
     var body: some View {
         VStack {
@@ -103,10 +104,13 @@ struct ExperienceCellView: View {
                 Text("\(experience.likesNumber ?? 0)")
                     .font(.gothamMedium(size: 14))
                 
-                Image(systemName: "heart")
+                Image(systemName: experience.isLiked ? "heart.fill" : "heart")
                     .resizable()
                     .frame(width: 20, height: 18)
                     .foregroundStyle(Color.appOrange)
+                    .onTapGesture {
+                        likePressed?()
+                    }
             }
             .padding(.top, 5)
             .padding(.leading, 2)
