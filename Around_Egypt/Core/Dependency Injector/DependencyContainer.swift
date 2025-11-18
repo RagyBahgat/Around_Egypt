@@ -37,5 +37,12 @@ final class DependencyContainer {
         )
     }
     
+    @MainActor func makeExperienceScreenViewModel(experienceId: String) -> ExperienceScreenViewModel {
+        ExperienceScreenViewModel(
+            experienceId: experienceId,
+            repository: experienceRepository
+        )
+    }
+    
     private init() {}
 }
