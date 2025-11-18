@@ -58,7 +58,7 @@ struct ExperienceDetailsScreen: View {
                     ZStack {
                         Text("EXPLORE NOW")
                             .font(.gothamBold(size: 14))
-                            .foregroundStyle(Color(hex: "#F18757"))
+                            .foregroundStyle(Color.appOrange)
                     }
                     .frame(width: 152, height: 46)
                     .background(Color.white)
@@ -80,12 +80,17 @@ struct ExperienceDetailsScreen: View {
                 Image("share")
                     .resizable()
                     .frame(width: 20, height: 18)
-                    .foregroundStyle(Color(hex: "#F18757"))
+                    .foregroundStyle(Color.appOrange)
                 
-                Image(systemName: "heart")
+                Image(systemName: (viewModel.experience?.isLiked ?? false) ? "heart.fill" : "heart")
                     .resizable()
                     .frame(width: 20, height: 18)
-                    .foregroundStyle(Color(hex: "#F18757"))
+                    .foregroundStyle(Color.appOrange)
+                    .onTapGesture {
+                        Task {
+                            await viewModel.likeExperience()
+                        }
+                    }
                 
                 Text("\(viewModel.experience?.likesNumber ?? 0)")
                     .font(.gothamMedium(size: 14))
