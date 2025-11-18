@@ -56,4 +56,19 @@ final class ExperienceService: ExperienceServiceProtocol {
         }
         return experience
     }
+    
+    func searchExperiences(query: String) async throws -> [Experience] {
+        var response: BaseModel<[Experience]>
+        do {
+            response = try await networkClient.request(
+                endpoint: APIEndpoints.searchExperiences(query: query).endpoint
+            )
+        }catch {
+            throw error
+        }
+        guard let experiences = response.data else {
+            throw NetworkError.noData
+        }
+        return experiences
+    }
 }

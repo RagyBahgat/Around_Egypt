@@ -40,4 +40,13 @@ final class ExperienceRepository: ExperienceRepositoryProtocol {
             throw error
         }
     }
+    
+    func searchExperiences(query: String) async throws -> [Experience] {
+        do {
+            let experiences = try await experienceService.searchExperiences(query: query)
+            return experiences
+        } catch {
+            throw error
+        }
+    }
 }

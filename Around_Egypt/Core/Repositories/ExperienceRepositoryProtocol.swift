@@ -9,4 +9,5 @@ protocol ExperienceRepositoryProtocol {
     func fetchRecommendedExperiences() async throws -> [Experience]
     func fetchRecentExperiences() async throws -> [Experience]
     func fetchExperience(id: String) async throws -> Experience
+    func searchExperiences(query: String) async throws -> [Experience]
 }
