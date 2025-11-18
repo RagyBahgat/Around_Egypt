@@ -7,37 +7,61 @@
 
 final class ExperienceRepository: ExperienceRepositoryProtocol {
     private let experienceService: ExperienceServiceProtocol
+    private let localDataSource: ExperienceLocalDataSource
+    private let connectivityChecker: ConnectivityCheckerProtocol
     
     init(
-        experienceService: ExperienceServiceProtocol
+        experienceService: ExperienceServiceProtocol,
+        localDataSource: ExperienceLocalDataSource,
+        connectivityChecker: ConnectivityCheckerProtocol
     ) {
         self.experienceService = experienceService
+        self.localDataSource = localDataSource
+        self.connectivityChecker = connectivityChecker
+        self.connectivityChecker.startMonitoring()
     }
     
     func fetchRecommendedExperiences() async throws -> [Experience] {
-        do {
-            let experiences = try await experienceService.fetchRecommendedExperiences()
-            return experiences
-        } catch {
-            throw error
+            if connectivityChecker.isConnected {
+                do {
+                    let experiences = try await experienceService.fetchRecommendedExperiences()
+                    return experiences
+                } catch {
+                    throw error
+                }
+            } else {
+                let experiences = try await localDataSource.fetchRecommendedExperiences()
+                return experiences
+            }
         }
-    }
     
     func fetchRecentExperiences() async throws -> [Experience] {
-        do {
-            let experiences = try await experienceService.fetchRecentExperiences()
+        if connectivityChecker.isConnected {
+            do {
+                let experiences = try await experienceService.fetchRecentExperiences()
+                return experiences
+            } catch {
+                throw error
+            }
+        } else {
+            let experiences = try await localDataSource.fetchRecentExperiences()
             return experiences
-        } catch {
-            throw error
         }
     }
     
     func fetchExperience(id: String) async throws -> Experience {
-        do {
-            let experience = try await experienceService.fetchExperienceDetails(id: id)
-            return experience
-        } catch {
-            throw error
+        if connectivityChecker.isConnected {
+            do {
+                let experience = try await experienceService.fetchExperienceDetails(id: id)
+                return experience
+            } catch {
+                throw error
+            }
+        } else {
+            if let experience = try await localDataSource.getExperience(id: id) {
+                return experience
+            }
+            throw NetworkError.noInternetConnection
         }
     }
     

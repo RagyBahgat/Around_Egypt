@@ -24,10 +24,22 @@ final class DependencyContainer {
         return ExperienceService(networkClient: networkClient)
     }()
     
+    // MARK: - Core Data
+    lazy var localDataSource: ExperienceLocalDataSource = {
+        return DefaultExperienceLocalDataSource(coreDataManager: CoreDataManager.shared)
+    }()
+    
+    // MARK: - Connectivity
+    lazy var connectivityChecker: ConnectivityCheckerProtocol = {
+        return ConnectivityChecker()
+    }()
+    
     // MARK: - Repository
     lazy var experienceRepository: ExperienceRepositoryProtocol = {
         return ExperienceRepository(
-            experienceService: experienceService
+            experienceService: experienceService,
+            localDataSource: localDataSource,
+            connectivityChecker: connectivityChecker
         )
     }()
     
