@@ -5,6 +5,8 @@
 //  Created by Ragy Bahgat on 18/11/2025.
 //
 
+import Foundation
+
 final class ExperienceRepository: ExperienceRepositoryProtocol {
     private let experienceService: ExperienceServiceProtocol
     private let localDataSource: ExperienceLocalDataSource
@@ -94,6 +96,12 @@ final class ExperienceRepository: ExperienceRepositoryProtocol {
                 try await localDataSource.updateLikeExperienceData(
                     id: id,
                     likesNumber: numberOfLikes
+                )
+                
+                NotificationCenter.default.post(
+                    name: .experienceLikeStateChanged,
+                    object: nil,
+                    userInfo: ["id": id, "numberOfLikes": numberOfLikes]
                 )
                 
                 return numberOfLikes

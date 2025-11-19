@@ -24,6 +24,7 @@ final class HomeScreenViewModel: ObservableObject {
     // MARK: - Initialization
     init(repository: ExperienceRepositoryProtocol) {
         self.repository = repository
+        setupNotifications()
     }
     
     func fetchData() async {
@@ -38,6 +39,22 @@ final class HomeScreenViewModel: ObservableObject {
         if recommendedExperiences.isEmpty || recentExperiences.isEmpty {
             errorMessage = "Failed to fetch recommended experiences"
             showErrorMessage = true
+        }
+    }
+    
+    private func setupNotifications() {
+        NotificationCenter.default.addObserver(
+            forName: .experienceLikeStateChanged,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard let userInfo = notification.userInfo,
+                  let experienceId = userInfo["id"] as? String,
+                  let numberOfLikes = userInfo["numberOfLikes"] as? Int else {
+                return
+            }
+            
+            self?.updateExperienceLikeState(id: experienceId, numberOfLikes: numberOfLikes)
         }
     }
     
@@ -91,6 +108,23 @@ final class HomeScreenViewModel: ObservableObject {
         } catch {
             self.errorMessage = "Failed to like experience: \(error.localizedDescription)"
             showErrorMessage = true
+        }
+    }
+    
+    private func updateExperienceLikeState(id: String, numberOfLikes: Int) {
+        if let index = recommendedExperiences.firstIndex(where: { $0.id == id }) {
+            recommendedExperiences[index].isLiked = true
+            recommendedExperiences[index].likesNumber = numberOfLikes
+        }
+        
+        if let index = recentExperiences.firstIndex(where: { $0.id == id }) {
+            recentExperiences[index].isLiked = true
+            recentExperiences[index].likesNumber = numberOfLikes
+        }
+        
+        if let index = searchResults.firstIndex(where: { $0.id == id }) {
+            searchResults[index].isLiked = true
+            searchResults[index].likesNumber = numberOfLikes
         }
     }
 }

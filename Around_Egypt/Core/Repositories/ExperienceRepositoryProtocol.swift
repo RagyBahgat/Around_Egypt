@@ -5,6 +5,12 @@
 //  Created by Ragy Bahgat on 18/11/2025.
 //
 
+import Foundation
+
+extension NSNotification.Name {
+    static let experienceLikeStateChanged = NSNotification.Name("experienceLikeStateChanged")
+}
+
 protocol ExperienceRepositoryProtocol {
     func fetchRecommendedExperiences() async throws -> [Experience]
     func fetchRecentExperiences() async throws -> [Experience]
