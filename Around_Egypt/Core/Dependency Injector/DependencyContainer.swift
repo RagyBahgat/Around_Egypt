@@ -19,6 +19,10 @@ final class DependencyContainer {
         return DefaultNetworkClient(configuration: networkConfiguration)
     }()
     
+    lazy var likeStateManager: LikeStateManagerProtocol = {
+        return LikeStateManager()
+    }()
+    
     // MARK: - Services
     lazy var experienceService: ExperienceServiceProtocol = {
         return ExperienceService(networkClient: networkClient)
@@ -39,7 +43,8 @@ final class DependencyContainer {
         return ExperienceRepository(
             experienceService: experienceService,
             localDataSource: localDataSource,
-            connectivityChecker: connectivityChecker
+            connectivityChecker: connectivityChecker,
+            likeStateManager: likeStateManager
         )
     }()
     
@@ -52,7 +57,8 @@ final class DependencyContainer {
     @MainActor func makeExperienceScreenViewModel(experienceId: String) -> ExperienceScreenViewModel {
         ExperienceScreenViewModel(
             experienceId: experienceId,
-            repository: experienceRepository
+            repository: experienceRepository,
+            likeStateManager: likeStateManager
         )
     }
     
