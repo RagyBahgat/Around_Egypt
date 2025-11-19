@@ -9,35 +9,56 @@ import XCTest
 
 final class Around_EgyptUITests: XCTestCase {
 
+    var app: XCUIApplication!
+
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
+        app = XCUIApplication()
+        app.launch()
+        
     }
 
     override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
+        app = nil
     }
-
-    @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
+    
+    func testRecommendedScrollViewExists() throws {
         let app = XCUIApplication()
-        app.launch()
-
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        app.activate()
+        
+        let horizontalRecommendeScrollView = app.scrollViews["recommendedScrollView"]
+        XCTAssertTrue(horizontalRecommendeScrollView.waitForExistence(timeout: 10))
+    }
+    
+    func testRecentScrollViewExists() throws {
+        let app = XCUIApplication()
+        app.activate()
+        
+        let recentScrollViewElementsQuery = app.images["recentScrollView"]
+        XCTAssertTrue(recentScrollViewElementsQuery.waitForExistence(timeout: 10))
     }
 
-    @MainActor
-    func testLaunchPerformance() throws {
-        if #available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 7.0, *) {
-            // This measures how long it takes to launch your application.
-            measure(metrics: [XCTApplicationLaunchMetric()]) {
-                XCUIApplication().launch()
-            }
-        }
+    func testSearchTextFieldExists() throws {
+        let app = XCUIApplication()
+        app.activate()
+        let textfield = app.textFields["searchTextField"]
+        XCTAssertTrue(textfield.waitForExistence(timeout: 15))
+    }
+    
+    func testSearchTextFieldTypeSuccessfull() throws {
+        let app = XCUIApplication()
+        app.activate()
+        let textfield = app.textFields["searchTextField"]
+        XCTAssertTrue(textfield.waitForExistence(timeout: 5))
+                
+        textfield.tap()
+        
+        app.keys["L"].tap()
+        app.keys["o"].tap()
+        app.keys["x"].tap()
+        app.keys["u"].tap()
+        app.keys["r"].tap()
+        
+        XCTAssertEqual(textfield.value as? String, "Loxur")
     }
 }
