@@ -40,12 +40,20 @@ final class ExperienceRepository: ExperienceRepositoryProtocol {
                     try await localDataSource.saveExperiences(enriched, recommended: true)
                     return enriched
                 } catch {
-                    let cached = try await localDataSource.fetchRecommendedExperiences()
-                    return enrichWithLikeState(cached)
+                    do{
+                        let cached = try await localDataSource.fetchRecommendedExperiences()
+                        return enrichWithLikeState(cached)
+                    }catch {
+                        throw error
+                    }
                 }
             } else {
-                let cached = try await localDataSource.fetchRecommendedExperiences()
-                return enrichWithLikeState(cached)
+                do{
+                    let cached = try await localDataSource.fetchRecommendedExperiences()
+                    return enrichWithLikeState(cached)
+                }catch {
+                    throw error
+                }
             }
         }
         
@@ -57,12 +65,20 @@ final class ExperienceRepository: ExperienceRepositoryProtocol {
                     try await localDataSource.saveExperiences(enriched, recommended: false)
                     return enriched
                 } catch {
-                    let cached = try await localDataSource.fetchRecentExperiences()
-                    return enrichWithLikeState(cached)
+                    do{
+                        let cached = try await localDataSource.fetchRecentExperiences()
+                        return enrichWithLikeState(cached)
+                    }catch {
+                        throw error
+                    }
                 }
             } else {
-                let cached = try await localDataSource.fetchRecentExperiences()
-                return enrichWithLikeState(cached)
+                do{
+                    let cached = try await localDataSource.fetchRecentExperiences()
+                    return enrichWithLikeState(cached)
+                }catch {
+                    throw error
+                }
             }
         }
         

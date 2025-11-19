@@ -37,7 +37,7 @@ final class HomeScreenViewModel: ObservableObject {
         await recentTask
         
         if recommendedExperiences.isEmpty || recentExperiences.isEmpty {
-            errorMessage = "Failed to fetch recommended experiences"
+            errorMessage = "Failed to fetch experiences"
             showErrorMessage = true
         }
     }

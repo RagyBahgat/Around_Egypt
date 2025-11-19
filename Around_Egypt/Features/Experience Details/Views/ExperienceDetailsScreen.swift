@@ -125,7 +125,7 @@ struct ExperienceDetailsScreen: View {
             Spacer()
         }
         .ignoresSafeArea(.all)
-        .alert("Error", isPresented: $viewModel.showErrorMessage) {
+        .alert(viewModel.errorMessage ?? "", isPresented: $viewModel.showErrorMessage) {
             Button("OK", role: .cancel) { }
         }
         .task {

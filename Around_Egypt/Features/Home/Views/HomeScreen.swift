@@ -97,7 +97,7 @@ struct HomeScreen: View {
             ExperienceDetailsScreen(experienceId: viewModel.selectedExperienceId ?? "")
                 .accessibilityIdentifier("experienceDetailsScreen")
         }
-        .alert("Error", isPresented: $viewModel.showErrorMessage) {
+        .alert(viewModel.errorMessage ?? "", isPresented: $viewModel.showErrorMessage) {
             Button("OK", role: .cancel) { }
         }
     }
